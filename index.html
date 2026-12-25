@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chou-Cou 4.07</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#18212b;--muted:#667085;--line:#d7dce3;--blue:#1769aa;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:11px 15px;display:flex;justify-content:space-between}main{max-width:1200px;margin:auto;padding:15px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:14px}h1,h2,h3{margin:.15em 0 .65em}.grid{display:grid;gap:10px}.cols{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}label{font-weight:650;display:block;margin-bottom:4px}input,select,button,textarea{font:inherit}input,select{width:100%;padding:9px;border:1px solid #c8ced7;border-radius:8px}button{padding:9px 13px;border:0;border-radius:8px;background:var(--blue);color:#fff;cursor:pointer}button.secondary{background:#e9edf2;color:var(--text)}button.neutral{background:#e9edf2;color:var(--text)}button.danger{background:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}.small{font-size:.9rem;color:var(--muted)}.err{color:var(--red);font-weight:650}.pill{background:#eef2f6;border-radius:999px;padding:3px 9px;font-size:.85rem}
+#pointsWrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:max-content;min-width:100%}th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}thead th{position:sticky;top:0;background:#fff;z-index:3}.role-row td{font-weight:650;background:#f7f8fa;font-size:.82rem}.rd{width:27px;min-width:27px;max-width:27px;padding:6px 2px!important;font-size:.78rem;color:var(--muted)}.current-role td{font-size:1rem}.pre-roll-role td,.pre-roll-role .box-label{color:#98a2b3!important;font-weight:500}.score-box{font-weight:800;color:var(--blue)}.box-label{color:var(--blue);font-weight:800}.inactive{opacity:.38}.cubegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}.cube{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fafbfc}.cube b{font-family:ui-monospace,monospace}.modal{position:fixed;inset:0;background:transparent;z-index:50;pointer-events:auto}.modalbox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:1px solid #b6c1cf;box-shadow:0 12px 38px #18212b55;border-radius:14px;max-width:680px;width:calc(100% - 30px);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden}.modalhead{touch-action:none;user-select:none;cursor:grab;background:#edf1f6;border-bottom:1px solid var(--line);padding:12px 18px;flex-shrink:0}.modalhead:active{cursor:grabbing}.modalhead h2{margin:0}.modalcontent{overflow:auto;padding:18px;overscroll-behavior:contain}.check{display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:500}.check input{width:20px;height:20px}.notice{padding:10px;border-radius:8px;background:#f6f8fa;margin:9px 0}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.history{max-height:280px;overflow:auto;background:#101418;color:#e8edf2;border-radius:8px;padding:10px;white-space:pre-wrap}.result-choice.selected{background:var(--blue);color:#fff;font-weight:800;outline:3px solid #91c4e7}.result-choice{width:100%;min-height:54px;padding:10px 4px;font-size:23px;font-weight:600;background:#e9edf2;color:var(--text);white-space:nowrap;letter-spacing:-.5px}
+.modal table{width:100%}textarea{width:100%;min-height:360px;padding:10px;border:1px solid var(--line);border-radius:8px;font:12px ui-monospace,monospace}
+
+/* Tablet layout: landscape-first, responsive portrait fallback */
+@media (min-width:700px){
+ main{max-width:100%;padding:12px 18px}
+ .card{padding:13px 16px}
+ #pointsWrap{max-height:calc(100dvh - 245px);min-height:210px}
+ th,td{padding:8px 11px}
+ .modalbox{width:min(510px,calc(100vw - 36px));max-width:510px;max-height:min(80dvh,630px)}
+ .modalhead{padding:8px 13px}
+ .modalhead h2{font-size:1.15rem;margin:0}
+ .modalcontent{padding:12px 14px;font-size:.94rem}
+ .modalcontent p{margin:7px 0 10px}
+ .modalcontent .row{gap:7px}
+ .modalcontent button{padding:8px 11px}
+ .modalcontent .result-choice{min-height:38px;padding:7px 5px;font-size:18px}
+ .modalcontent .grid{gap:6px}
+ .modalcontent .notice{padding:7px;margin:6px 0}
+ .modalcontent .check{margin:5px 0}
+ .modalcontent textarea{min-height:180px}
+}
+@media (min-width:900px) and (orientation:landscape){
+ main{padding:10px 20px}
+ #pointsWrap{max-height:calc(100dvh - 225px)}
+ .card{padding:11px 15px}
+ .card h2{font-size:1.25rem}
+ .cubegrid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}
+ .cube{padding:7px}
+ .history{max-height:190px}
+ .modalbox{width:min(470px,calc(100vw - 40px));max-width:470px;max-height:84dvh}
+ .modalcontent .result-choice{font-size:17px;min-height:36px}
+}
+@media (min-width:700px) and (orientation:portrait){
+ #pointsWrap{max-height:57dvh}
+ .modalbox{width:min(530px,calc(100vw - 28px));max-width:530px;max-height:77dvh}
+}
+@media (max-height:550px) and (min-width:700px){
+ .modalbox{max-height:92dvh}
+ .modalhead{padding:6px 12px}
+ .modalcontent{padding:8px 12px}
+ .modalcontent .result-choice{min-height:32px;padding:4px}
+}
+
+/* Persistent donation link: independent of the app's offline game logic. */
+body{padding-bottom:56px}
+.donate-link{position:fixed;right:12px;bottom:calc(10px + env(safe-area-inset-bottom, 0px));z-index:25;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid #cbd5df;border-radius:9px;background:#fff;color:#1769aa;text-decoration:none;font-size:13px;font-weight:700;box-shadow:0 2px 10px #18212b20}
+.donate-link[hidden]{display:none}
+.donate-link:hover,.donate-link:focus-visible{background:#eef5fb;outline:2px solid #91c4e7;outline-offset:2px}
+.donate-amounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.donate-amounts button{padding:10px 4px;white-space:nowrap}
+
+/* Large type, compact layout for small tablets (7.5 inch). */
+html{font-size:20px}
+body{line-height:1.35;padding-bottom:64px}
+header{font-size:1rem;gap:8px;align-items:center;padding:8px 12px}
+main{padding:10px;max-width:100%}
+.card{padding:10px 12px;min-width:0}
+.card h2{font-size:1.25rem}
+.row{gap:7px}
+button{padding:8px 10px;min-height:44px}
+#pointsWrap{max-height:58dvh;min-height:0}
+#pointsWrap th,#pointsWrap td{padding:6px 9px}
+#pointsWrap tbody tr:not(.role-row) td:not(.rd){font-size:1.3rem;font-variant-numeric:tabular-nums}
+.role-row td{font-size:.85rem}
+.current-role td{font-size:1rem}
+.rd{font-size:.8rem}
+.cubegrid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px}
+.modalbox{width:min(560px,calc(100vw - 24px));max-width:560px;max-height:90dvh}
+.modalhead{padding:8px 12px}
+.modalhead h2{font-size:1.15rem}
+.modalcontent{font-size:1rem;padding:10px 12px;overflow-wrap:anywhere}
+.modalcontent button{min-height:44px;padding:8px 10px}
+.modalcontent .result-choice{font-size:clamp(16px,4.2vw,22px);min-height:44px;white-space:normal;letter-spacing:-.3px}
+.modalcontent table{min-width:0;width:100%;table-layout:auto}
+.modalcontent th,.modalcontent td{white-space:normal;padding:5px}
+.modalcontent textarea,textarea{font-size:.8rem}
+.donate-link{font-size:.8rem;min-height:40px}
+@media (orientation:landscape) and (max-height:600px){
+ #pointsWrap{max-height:52dvh}
+ .modalbox{max-height:92dvh}
+}
+@media (max-width:600px){
+ html{font-size:18px}
+ .card{padding:9px}
+ .modalbox{width:calc(100vw - 16px)}
+ .donate-amounts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Compact, offline Chou-Cou wordmark with two tumbling dice. */
+header{justify-content:flex-start;padding:6px 12px}
+.brand{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:1.28rem;font-weight:800;letter-spacing:-.04em}
+.dice-logo{position:relative;display:inline-block;width:76px;height:40px;flex:none}
+.die{position:absolute;width:27px;height:27px;padding:4px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:2px;background:#fff;border:1.5px solid #18212b;border-radius:6px;box-shadow:1px 2px 0 #a9b5c3}
+.die-one{left:16px;top:10px;transform:rotate(-25deg)}
+.die-two{left:44px;top:4px;transform:rotate(22deg)}
+.die i{background:var(--blue);border-radius:50%;width:4px;height:4px;align-self:center;justify-self:center}
+.die .tl{grid-area:1/1}.die .tr{grid-area:1/3}.die .mc{grid-area:2/2}.die .bl{grid-area:3/1}.die .br{grid-area:3/3}
+.die .ml{grid-area:2/1}.die .mr{grid-area:2/3}
+.dice-logo:before,.dice-logo:after{content:"";position:absolute;height:2px;background:#8ba8bf;border-radius:2px;transform:rotate(-20deg)}
+.dice-logo:before{width:12px;left:1px;top:15px}
+.dice-logo:after{width:17px;left:0;top:24px}
+.round-heading{margin:0 0 7px;font-size:1.15rem!important}
+.rules-link{left:12px;right:auto;color:var(--text)}
+
+/* The rules remain readable and scrollable on phones and tablets, even offline. */
+.rules-modal{width:calc(100vw - 24px);max-width:680px;max-height:88vh;max-height:88dvh}
+.rules-modal .modalcontent{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0}
+.rules-scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 16px;font-size:.95rem;line-height:1.55}
+.rules-scroll h3{margin:1.1em 0 .45em;font-size:1.05rem}
+.rules-scroll p{margin:0 0 .8em}
+.rules-scroll ol,.rules-scroll ul{padding-left:1.4em;margin:.45em 0 .9em}
+.rules-scroll li{margin-bottom:.55em}
+.rules-scroll a{color:var(--blue)}
+.rules-scroll .rule-summary{border-left:3px solid var(--blue);padding:8px 11px;background:#f6f8fa;margin:.8em 0 1em}
+.rules-footer{flex:none;padding:8px 12px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;background:#fff}
+
+/* The dice logo provides non-destructive access to help on every screen. */
+.brand-help{background:transparent;color:var(--text);border:0;padding:0;min-height:44px;text-align:left}
+.brand-help:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.how-to-nav{flex:none;display:flex;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:#fff}
+.how-to-nav button{flex:1}
+.rules-scroll{position:relative}
+.rules-scroll .help-section-title{font-size:1.2rem;margin:.2em 0 .7em}
+.rules-scroll .rules-section-divider{border:0;border-top:1px solid var(--line);margin:1.4em 0}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1769aa">
+</head>
+<body>
+<header><button type="button" class="brand brand-help" onclick="rulesStart()" aria-label="Chou-Cou – Open HOW TO" aria-haspopup="dialog" title="Open HOW TO"><span class="dice-logo" aria-hidden="true"><span class="die die-one"><i class="tl"></i><i class="mc"></i><i class="br"></i></span><span class="die die-two"><i class="tl"></i><i class="tr"></i><i class="ml"></i><i class="mr"></i><i class="bl"></i><i class="br"></i></span></span><span>Chou-Cou</span></button></header>
+<main id="app"></main>
+<button id="rulesButton" type="button" class="donate-link rules-link" onclick="rulesStart()" aria-haspopup="dialog">HOW TO</button>
+<button id="donateButton" hidden type="button" class="donate-link" onclick="donateStart()" aria-label="DONATE – Choose a donation amount">♥ DONATE</button>
+<script>
+'use strict';
+const app=document.getElementById('app');
+const ROLE=['BOX','Captain','Steersman','Mate','Cook','Rat'];
+const SHORT=['B','C','S','M','K','R'];
+let nextId=1;
+let pendingCubeDecision=null;
+let switchUsed=false;
+const SAVE_KEY='chou-cou-english-session-v1';
+let saveWarningShown=false;
+function initialState(){return {page:'START',players:[],cubes:[],rounds:[],games:[],history:[],gameNo:0,pendingResult:null,forcedResultSide:null,rosterChangeOpen:false,awaitingNextGame:false,pendingRookies:[],pendingRosterEvents:[]}}
+let st=initialState();
+function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function activePlayers(){return st.players.filter(p=>!p.stopped)}
+function team(){return activePlayers().filter(p=>p.roleIndex>0).sort((a,b)=>a.roleIndex-b.roleIndex)}
+function availableRookiePlaces(){return Math.max(0,6-activePlayers().length-st.pendingRookies.length)}
+function cubeParticipantLabel(c){const p=playerById(c.playerId);return `${roleName(p?.roleIndex)} ${esc(p?.name||c.playerName)} · ${esc(cubeText(c))}`}
+function boxParticipantLabel(){const p=activePlayers().find(p=>p.roleIndex===0);return `Box ${esc(p?.name||'')}`} 
+function playerById(id){return st.players.find(p=>p.id===id)}
+function roleName(i){return ROLE[i]||''}
+function cubeText(c){return c.owner==='Z'?`${c.code}(C)`: `${c.code}${c.value}(${c.owner==='B'?'B':c.owner})`}
+function cubeById(id){return st.cubes.find(c=>c.id===id)}
+function addHistory(s){st.history.push(s)}
+function saveSession(){
+ if(!st.gameNo)return;
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:1,savedAt:new Date().toISOString(),nextId,switchUsed,state:st}));}
+ catch(e){if(!saveWarningShown){saveWarningShown=true;console.warn('Auto-save unavailable:',e);setTimeout(()=>alert('Warning: This browser does not allow auto-save. Do not close the Chouette without saving your game.'),0)}}
+}
+function restoreSession(){
+ try{
+  const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;
+  const data=JSON.parse(raw);
+  if(data.version!==1||!data.state||!Array.isArray(data.state.players)||!Array.isArray(data.state.games)||!data.state.gameNo)return false;
+  Object.assign(st,data.state);
+  for(const g of st.games){
+   if(Array.isArray(g.rosterEvents))g.rosterEvents=g.rosterEvents.map(line=>typeof line==='string'?line.replace(/^SWITCH:/,'SWAP:'):line);
+   if(typeof g.openingRoles==='string')g.openingRoles=g.openingRoles.replace(/^Order after SWITCH:/,'Order after SWAP:');
+  }
+  if(typeof st._txt==='string')st._txt=st._txt.replace(/^SWITCH:/gm,'SWAP:').replace(/^Order after SWITCH:/gm,'Order after SWAP:');
+  nextId=Math.max(Number(data.nextId)||1,...st.players.map(p=>Number(p.id)+1),...st.cubes.map(c=>Number(c.id)+1));
+  switchUsed=!!data.switchUsed;
+  // Open dialogs are not saved; unconfirmed actions are discarded.
+  pendingCubeDecision=null;
+  return true;
+ }catch(e){console.warn('The saved session could not be read:',e);return false}
+}
+function startNewSession(){
+ modal('New Chouette',`<p>Start a new Chouette? The saved session will be deleted.</p><div class="row"><button type="button" onclick="confirmNewSession()">Confirm</button><button type="button" class="secondary" onclick="closeModal()">Cancel</button></div>`);
+}
+function confirmNewSession(){
+ // Reset in place; reloading the document would trigger pagehide and save the old session again.
+ st=initialState();
+ nextId=1;
+ pendingCubeDecision=null;
+ switchUsed=false;
+ selectedResultSide=null;
+ selectedResultType=null;
+ saveWarningShown=false;
+ try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+ closeModal();
+ render();
+}
+function render(){document.getElementById('donateButton').hidden=st.page==='START';document.getElementById('rulesButton').hidden=st.page!=='START';if(st.page==='START')renderStart();else if(st.page==='POINTS')renderPoints();else renderEnd();saveSession()}
+window.addEventListener('pagehide',saveSession);
+
+function renderStart(){
+ app.innerHTML=`<div class="card"><h2>START</h2><p class="small">Tap the dice logo at any time to open HOW TO.</p><div class="grid cols"><div><label>Number of players</label><select id="num">${[3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div></div><p class="small">Roll the dice to determine the seating order!</p><div id="nameFields" class="grid cols"></div></div>`;
+ buildNames();document.getElementById('num').onchange=buildNames;
+}
+function buildNames(){const n=+document.getElementById('num').value;const box=document.getElementById('nameFields');box.innerHTML=Array.from({length:n},(_,i)=>`<div><label>${roleName(i)}</label><input id="nm${i}" placeholder="Name"></div>`).join('')+`<div class="row" style="grid-column:1/-1"><button onclick="startSession()">START</button></div>`}
+function startSession(){
+ const n=+document.getElementById('num').value;const names=Array.from({length:n},(_,i)=>document.getElementById('nm'+i).value.trim());
+ if(names.some(n=>!n)){alert('Please enter all player names.');return}
+ st.players=names.map((name,i)=>({id:nextId++,name,roleIndex:i,role:roleName(i),stopped:false,total:0}));st.rounds=[];st.games=[];st.history=[];st.gameNo=0;st.rosterChangeOpen=false;st.awaitingNextGame=false;st.pendingRookies=[];st.pendingRosterEvents=[];switchUsed=false;newGame();
+}
+function newGame(){
+ st.gameNo++;switchUsed=false;st.pendingResult=null;st.forcedResultSide=null;
+ st.cubes=team().map((p,i)=>({id:nextId++,code:SHORT[p.roleIndex],playerId:p.id,playerName:p.name,value:1,owner:'Z',active:true,pending:false,history:['Z']}));
+ st.games.push({no:st.gameNo,rotationDecision:null,captainOutcome:null,teamOutcome:null,cubeHistory:st.cubes.map(c=>({code:c.code,playerName:c.playerName,events:[]})),actions:[],result:null,startTotals:st.players.map(p=>({id:p.id,total:p.total}))});
+ addHistory(`GAME ${st.gameNo} START: ${st.cubes.map(c=>cubeText(c)).join(' ')}`);st.page='POINTS';render();
+}
+function renderPoints(){
+ const head=st.players.map(p=>`<th class="${p.stopped?'inactive':''}">${esc(p.name)}</th>`).join('');
+ let body='';
+ // Each score row shows the cumulative score after that game,
+ // not just the change in that individual game.
+ const running=Object.fromEntries(st.players.map(p=>[p.id,0]));
+ for(const r of st.rounds){
+   body+=`<tr class="role-row"><td class="rd">${r.no}</td>${r.roles.map(x=>`<td class="${x.stopped?'inactive':''}">${esc(x.role)}</td>`).join('')}</tr>`;
+   r.scores.forEach((x,i)=>{const p=st.players[i];if(p)running[p.id]=(running[p.id]||0)+x.value});
+   body+=`<tr><td class="rd"></td>${r.scores.map((x,i)=>{const p=st.players[i];const value=p?(running[p.id]||0):x.value;return `<td class="${x.stopped?'inactive':''} ${x.isBox?'score-box':''}">${value>0?'+':''}${value}</td>`}).join('')}</tr>`
+ }
+ body+=`<tr class="role-row current-role ${st.awaitingNextGame?'pre-roll-role':''}"><td class="rd">${st.gameNo}</td>${st.players.map(p=>`<td class="${p.stopped?'inactive':''}"><span class="${p.roleIndex===0?'box-label':''}">${esc(p.role)}</span></td>`).join('')}</tr>`;
+ app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><h2 class="round-heading">Game ${st.gameNo}</h2><div class="grid" style="gap:8px"><div class="row" style="justify-content:flex-start;flex-wrap:nowrap"><button class="neutral" onclick="cubeStart()" ${st.awaitingNextGame?'disabled':''}>CUBE!</button><button class="secondary" onclick="resultStart()" ${st.awaitingNextGame?'disabled':''}>RESULT</button><button class="secondary" style="margin-left:auto" onclick="endEvening()" ${st.awaitingNextGame?'disabled':''}>END</button></div><div class="row" style="justify-content:flex-end"><button onclick="continueGame()" ${st.awaitingNextGame?'':'disabled'}>ROLL</button><button class="secondary" onclick="chicken()" ${st.awaitingNextGame&&team().length?'':'disabled'}>Chicken</button><button class="secondary" onclick="newPlayer()" ${st.awaitingNextGame&&availableRookiePlaces()>0?'':'disabled'}>Rookie</button><button class="secondary" onclick="switchStart()" ${!st.awaitingNextGame&&currentGame()?.actions?.length===0&&team().length>=2?'':'disabled'}>SWAP</button></div></div></div><div id="pointsWrap"><table><thead><tr><th class="rd">Rd</th>${head}</tr></thead><tbody>${body}</tbody></table></div><h3 style="margin-top:16px">Active Cubes</h3><div class="cubegrid">${st.cubes.filter(c=>c.active).map(c=>`<div class="cube"><b>${cubeText(c)}</b><div class="small">${c.owner==='Z'?'':`${esc(c.owner==='B'?'Box':(playerById(c.playerId)?.name||c.playerName))} owns the ${c.value}-cube for ${esc(c.playerName)}`}</div></div>`).join('')||'<div class="small">No active cubes.</div>'}</div>${st.games.filter(g=>g.no===st.gameNo||g.no===st.gameNo-1).sort((a,b)=>b.no-a.no).map(g=>`<h3>Cube History – Game ${g.no}</h3><div class="history">${esc([`Game ${g.no}`,(g.rosterEvents||[]).join('\n'),g.openingRoles||'',cubeActionText(g),g.result?.summary||'',g.nextRoles||''].filter(Boolean).join('\n\n')||'No cube actions yet.')}</div>`).join('')}</div>`;
+}
+function modal(title,body){
+ document.querySelectorAll('.modal').forEach(x=>x.remove());
+ document.body.insertAdjacentHTML('beforeend',`<div class="modal"><div class="modalbox" role="dialog" aria-modal="true"><div class="modalhead"><h2>${title}</h2></div><div class="modalcontent">${body}</div></div></div>`);
+ const box=document.querySelector('.modalbox'),head=box.querySelector('.modalhead');
+ let drag=null;
+ head.addEventListener('pointerdown',e=>{if(e.button!==0)return;const r=box.getBoundingClientRect();box.style.left=r.left+'px';box.style.top=r.top+'px';box.style.transform='none';drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};head.setPointerCapture(e.pointerId);e.preventDefault()});
+ head.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const maxX=Math.max(0,innerWidth-box.offsetWidth),maxY=Math.max(0,innerHeight-box.offsetHeight);box.style.left=Math.max(0,Math.min(maxX,e.clientX-drag.dx))+'px';box.style.top=Math.max(0,Math.min(maxY,e.clientY-drag.dy))+'px'});
+ const stop=e=>{if(drag&&e.pointerId===drag.id)drag=null};head.addEventListener('pointerup',stop);head.addEventListener('pointercancel',stop);
+}
+
+function rulesStart(){
+ if(document.querySelector('.modal'))return;
+ modal('HOW TO',`<div class="how-to-nav" aria-label="Help sections"><button type="button" class="secondary" onclick="jumpHelp('howToQuick')">Quick Guide</button><button type="button" class="secondary" onclick="jumpHelp('howToRules')">Rules</button></div><article class="rules-scroll" tabindex="0" aria-label="Quick guide and Chouette rules">
+<h3 id="howToQuick" class="help-section-title">Quick Guide for New Users</h3>
+<ol>
+<li><strong>START:</strong> Each player rolls one die to determine the seating order. Roll again in case of a tie. The highest roll gets the Box, the second highest becomes Captain, etc. Then enter the number of players (3&ndash;6) and their names in that order.</li>
+<li><strong>CUBE!:</strong> Double or redouble. The opponent decides whether to Take or Pass.</li>
+<li><strong>RESULT:</strong> Select who wins and the game result. Use Confirm to proceed or Back to make a correction.</li>
+<li><strong>Confirm &amp; Continue:</strong> Record the result. <strong>ROLL:</strong> Rotate the roles for the next game.</li>
+<li><strong>Chicken / Rookie:</strong> Remove departing players or add new players before ROLL.</li>
+<li><strong>SWAP:</strong> After ROLL and before the first Cube Action, swap two Crew members (not the Box).</li>
+<li><strong>END:</strong> End the Chouette and export the final results as a TXT file.</li>
+</ol>
+<p><strong>Notes:</strong> Dialog windows can be moved by dragging their title bars. The app works offline and automatically saves the current game in your browser. To continue, use the same browser and do not clear its data. External links, including PayPal, require internet access.</p>
+<p>Active cubes are labeled with the abbreviation of the respective Crew member, the cube value (once doubled), and the current cube owner in parentheses.</p>
+<p>B = Box, C = Captain, S = Steersman, M = Mate, K = Cook, R = Rat. If no cube value is displayed, (C) stands for Center.</p>
+<p><strong>Examples:</strong><br>
+<strong>S(C)</strong> &ndash; Steersman's cube in the center.<br>
+<strong>S4(B)</strong> &ndash; Steersman's 4-cube, owned by the Box.<br>
+<strong>K2(K)</strong> &ndash; Cook's 2-cube, owned by the Cook.</p>
+<p>Have a good game &amp; good luck!<br>&copy; Michael Lutzeier</p>
+<hr class="rules-section-divider">
+<h3 id="howToRules" class="help-section-title">Chouette Rules</h3>
+<p>A Chouette is a way of playing backgammon with more than two players. One player plays against a team (or Crew). Crew members may discuss checker play, subject to specific rules. After each game, the players rotate according to the results.</p>
+<p>Find more Chouette rules on <a href="https://www.bkgm.com/variants/Chouette.html" target="_blank" rel="noopener noreferrer">Backgammon Galore</a>. The following rules are based on common Chouette practice.</p>
+
+<h3>Basic SETUP*</h3>
+<p>One player in the Box against a Crew of two to five players. The leader of the Crew is the Captain. Since a Chouette in full swing somewhat resembles a ship rocking on the waves, let's call the Crew members Captain, Steersman, Mate, Cook and Rat.</p>
+<p>If more than six players want to participate, either put two players in the Box or preferably open a second table (see Note 1).</p>
+<p>Let's say we have six players (one in the Box, five in the Crew): then there are five cubes! The Captain rolls the dice, moves the checkers and has the final say. The four other Crew members are ranked 2nd, 3rd, 4th and 5th.</p>
+<p>Each Crew member has an individual cube and is scored separately against the Box. The initial double by the Box is subject to the Triple-S-Rule.**</p>
+
+<h3>Four possible RESULTS and the next game's setup</h3>
+<ol type="a">
+<li><strong>Box wins, Crew loses</strong> &rarr; Crew rotates: the Captain goes to the end of the line, the 2nd becomes Captain, etc. The Box stays in the Box.</li>
+<li><strong>Box loses, Crew wins</strong> &rarr; The Box goes to the last position in the Crew, the Captain becomes the Box, and the former 2nd becomes Captain.</li>
+<li><strong>Captain wins, Crew loses</strong> &rarr; The Box goes to the last position in the Crew, the Captain becomes the Box, and the former 2nd becomes Captain.</li>
+<li><strong>Captain loses, Crew wins</strong> &rarr; Crew rotates: the Captain goes to the end of the line, the 2nd becomes Captain, etc. The Box stays in the Box.</li>
+</ol>
+<div class="rule-summary"><strong>In SHORT:</strong> The Box stays in the Box unless the Captain wins against the Box. The outcome of this individual contest, whether decided by a Pass or by the final game result, determines the rotation. After every game, either the Crew or the entire Table rotates.</div>
+
+<h3>IMPORTANT</h3>
+<ol>
+<li>No consultation on checker play until your cube is 'hot', i.e. a double has been offered and accepted. To be specific: if you're a member of the Crew and your cube is still in the center &ndash; shut up, don't even "uh-uh". (Hence the name of the variant!)<br>If a Crew member whose cube is still centered nevertheless tries to influence the Captain's checker play in any way, the Box may propose a two-point penalty payable to the Box, in addition to forfeiture of that player's current game. A majority of the players at the table must agree.<br>Once a player has passed a cube, or the Box has passed that player's cube, the player may no longer participate in the current game.</li>
+<li>No discussion on cube decisions at any time.</li>
+<li>When the Box doubles the Crew, the Captain must announce his own Take or Pass decision first, provided his cube is among those offered. The rest of the Crew decides in no particular order.</li>
+<li>When a Crew member doubles, the Box must wait until all other eligible Crew members have decided whether or not to double as well. Once a Crew member has announced his decision, there is no changing his mind.</li>
+<li>When the Box doubles from the center, it must double all (remaining) centered cubes simultaneously. The Box must treat all eligible cubes of the same value equally when doubling. Likewise, the Box must either take or pass all cubes of the same value offered simultaneously by Crew members &rarr; Triple-S-Rule.**</li>
+</ol>
+<p><strong>Jacoby Rule:</strong> Gammons and Backgammons count only if the respective cube has been turned and the double accepted. A turned cube does not affect the scoring of any other player's centered cube.</p>
+<p><strong>Replacement of the Captain during a game:</strong> If the Captain's cube is no longer in play, the highest-ranking Crew member whose cube is still active takes over checker play for the remainder of the game. This does not affect the rotation determined by the original Captain's result against the Box.</p>
+
+<p>* For the very first setup, all players roll one die. Resolve ties by rolling again. The highest roll gets the Box, the second highest becomes Captain, etc.</p>
+<p>** <strong>Triple-S-Rule: Same Time, Same Value means Same Treatment.</strong> This also applies to later cubes of the same value owned by the Box.</p>
+
+<h3>NOTES</h3>
+<p><strong>1.</strong> If more than six players want to participate, consider opening a second Chouette table. A player losing the Box may move to the other table if there is a vacant seat.</p>
+<p><strong>2.</strong> Some prefer to keep the Box seated on the same side of the table at all times.</p>
+<p><strong>3.</strong> A Crew member can (and should) appoint another Crew member as a proxy for his cube decisions when temporarily leaving the table.</p>
+<p><strong>4.</strong> After each game, new players (Rookies) may join at the bottom of the Crew, and Crew members may leave the Chouette (Chicken). A player in the Box may leave after losing the Box or after announcing "Three more games!" and winning three consecutive games thereafter. If he loses the Box earlier, he may leave immediately.</p>
+<p><strong>5.</strong> As a courtesy to Rookies, (only!) Crew members may swap places before the first cube action of the new game.</p>
+
+<h3>How to end a Chouette</h3>
+<ol type="a">
+<li>Agree on a finishing time in advance.</li>
+<li>When daylight breaks. :-)</li>
+</ol>
+<p>These are probably the shortest comprehensible Chouette rules. (There's more, of course, such as 'Extras'...)</p>
+<p>Have fun!<br><strong>Mike Lou</strong></p>
+</article><div class="rules-footer"><button type="button" class="secondary" onclick="closeModal()">Close</button></div>`);
+ document.querySelector('.modalbox').classList.add('rules-modal');
+}
+function jumpHelp(id){
+ const panel=document.querySelector('.rules-scroll'),target=document.getElementById(id);
+ if(panel&&target)panel.scrollTop=Math.max(0,target.offsetTop-8);
+}
+function donateStart(){
+ modal('♥ DONATE',`<p>Support Chou-Cou with a donation of your choice:</p><div class="donate-amounts">${[2,5,10,20].map(n=>`<button type="button" onclick="openDonation(${n})">${n} €</button>`).join('')}</div><div class="row" style="margin-top:14px;justify-content:space-between"><button type="button" class="secondary" onclick="openDonation(null)">Other amount</button><button type="button" class="secondary" onclick="closeModal()">Close</button></div><p class="small">PayPal opens separately. An internet connection is required. Payment is made only after you confirm it in PayPal.</p>`);
+}
+function openDonation(amount){
+ const base='https://www.paypal.me/MichaelLutzeier';
+ const url=amount===null?base:base+'/'+amount+'EUR';
+ const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';document.body.appendChild(link);link.click();link.remove();
+}
+function switchStart(){
+ if(st.awaitingNextGame||currentGame()?.actions?.length||team().length<2)return;
+ const t=team(),pairs=[];
+ // Lower positions first: R/K, then R/M, K/M, and so forth.
+ for(let distance=1;distance<t.length;distance++)for(let hi=t.length-1;hi>=distance;hi--){const lo=hi-distance;pairs.push([t[hi],t[lo]])}
+ const opts=pairs.map(([a,b],i)=>`<option value="${a.id}:${b.id}">${esc(roleName(a.roleIndex))} / ${esc(a.name)} ↔ ${esc(roleName(b.roleIndex))} / ${esc(b.name)}</option>`).join('');
+ modal('SWAP – Swap positions',`<p>Two crew members swap positions. The Box stays the same.</p><label for="switchPair">Player pair</label><select id="switchPair">${opts}</select><div class="row" style="margin-top:14px"><button onclick="applySwitch()">Swap</button><button class="secondary" onclick="closeModal()">Cancel</button></div>`)
+}
+function applySwitch(){
+ if(st.awaitingNextGame||currentGame()?.actions?.length)return;
+ const value=document.getElementById('switchPair')?.value;if(!value)return;
+ const [aid,bid]=value.split(':').map(Number),a=playerById(aid),b=playerById(bid);
+ if(!a||!b||a.stopped||b.stopped||a.roleIndex===0||b.roleIndex===0||a.id===b.id)return;
+ const ar=a.roleIndex,br=b.roleIndex; a.roleIndex=br;b.roleIndex=ar;a.role=roleName(br);b.role=roleName(ar);
+ const g=currentGame();if(g){g.rosterEvents=g.rosterEvents||[];g.rosterEvents.push(`SWAP: ${a.name} (${roleName(ar)}) and ${b.name} (${roleName(br)}) swap positions. New roles: ${a.name} (${a.role}), ${b.name} (${b.role}).`);g.openingRoles='Order after SWAP: '+activePlayers().slice().sort((x,y)=>x.roleIndex-y.roleIndex).map(p=>`${roleName(p.roleIndex)}: ${p.name}`).join(' · ')+'.'}
+ // A swap precedes all cube actions: regenerate center cubes for the new roles.
+ st.cubes=team().map(p=>({id:nextId++,code:SHORT[p.roleIndex],playerId:p.id,playerName:p.name,value:1,owner:'Z',active:true,pending:false,history:['Z']}));
+ if(g)g.cubeHistory=st.cubes.map(c=>({code:c.code,playerName:c.playerName,events:[]}));
+ closeModal();render();
+}
+
+function fitResultChoices(){
+ document.querySelectorAll('.result-choice').forEach(b=>{
+  const style=getComputedStyle(b),available=b.clientWidth-10;
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  let size=innerWidth>=700?18:23;
+  while(size>10){ctx.font=`600 ${size}px ${style.fontFamily}`;if(ctx.measureText(b.textContent).width+Math.max(0,b.textContent.length-1)*(-0.5)<=available)break;size-=0.5;}
+  b.style.fontSize=size+'px';
+ });
+}
+function closeModal(){document.querySelectorAll('.modal').forEach(x=>x.remove())}
+function currentGame(){return st.games.find(g=>g.no===st.gameNo)}
+function beginCubeAction(firstSentence){const g=currentGame();if(!g)return null;st.rosterChangeOpen=false;const a={no:g.actions.length+1,lines:[firstSentence]};g.actions.push(a);st.currentAction=a;return a}
+function actionLine(sentence){if(st.currentAction)st.currentAction.lines.push(sentence)}
+function ownerDescription(c){if(c.owner==='Z')return `The ${c.value}-cube for ${c.playerName} remains in the center.`;if(c.owner==='B')return `The Box owns the ${c.value}-cube for ${c.playerName}.`;const owner=st.players.find(p=>SHORT[p.roleIndex]===c.owner);return `${owner?`${roleName(owner.roleIndex)} ${owner.name}`:c.owner} owns the ${c.value}-cube for ${c.playerName}.`}
+function cubeActionText(g){return (g.actions||[]).map(a=>{const lines=(a.lines||[]).filter(Boolean);const heading=`${['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth'][a.no-1]||`${a.no}.`} Cube Action:`;let body='';for(let i=0;i<lines.length;i++){const line=lines[i];if(i>0&&((line.startsWith('The Box doubles ')||line.startsWith('The Box redoubles '))||line.startsWith('The game ends with ')))body+='\n\n';else if(i>0)body+='\n';body+=line;}return `${heading}\n${body}`}).join('\n\n')}
+function currentGameLog(code,event){const g=currentGame();const c=g?.cubeHistory.find(x=>x.code===code);if(c)c.events.push(event)}
+function cubeStart(){
+ if(st.awaitingNextGame)return;
+ const active=st.cubes.filter(c=>c.active);if(!active.length){alert('No active cubes.');return}
+ modal('CUBE!',`<p>Who doubles?</p><div class="row"><button class="secondary" onclick="boxDoubleSetup()">BOX DOUBLES</button><button class="secondary" onclick="teamDoubleSetup()">CREW DOUBLES</button><button class="secondary" onclick="closeModal()">Cancel</button></div><div class="notice mono">${active.map(c=>cubeText(c)).join('   ')}</div>`)
+}
+function boxDoubleSetup(){
+ const eligible=st.cubes.filter(c=>c.active&&(c.owner==='B'||c.owner==='Z'));
+ if(!eligible.length){alert('The Box has no cube eligible for a double.');return}
+ modal('BOX DOUBLES',`${eligible.map(c=>`<label class="check"><input type="checkbox" data-id="${c.id}"> ${esc(c.playerName)} — <span class="mono">${cubeText(c)}</span></label>`).join('')}<div class="row"><button onclick="boxDoubleApply()">Double</button><button class="secondary" onclick="closeModal()">Cancel</button></div>`)
+}
+function boxDoubleApply(){
+ const ids=[...document.querySelectorAll('[data-id]:checked')].map(x=>+x.dataset.id);if(!ids.length)return;
+ const chosen=new Set(ids), center=st.cubes.filter(c=>c.active&&c.owner==='Z');
+ if(center.some(c=>chosen.has(c.id))&&center.some(c=>!chosen.has(c.id))){alert('On the initial double, the Box must double the entire crew!');return}
+ for(const c of st.cubes.filter(c=>c.active&&(c.owner==='B'||c.owner==='Z'))) if(chosen.has(c.id)) for(const d of st.cubes.filter(d=>d.active&&(d.owner==='B'||d.owner==='Z')&&d.value===c.value)) if(!chosen.has(d.id)){alert('Same Time, Same Value means Same Treatment. (Triple-S-Rule)');return}
+ const box=st.players.find(p=>p.roleIndex===0&&!p.stopped);beginCubeAction('');const groups=[...new Set(ids.map(id=>cubeById(id).value))].sort((a,b)=>a-b).map(v=>ids.filter(id=>cubeById(id).value===v));closeModal();processBoxOfferGroups(groups,0);
+}
+function processBoxOfferGroups(groups,i){
+ if(i>=groups.length){const noActiveCubes=!st.cubes.some(c=>c.active);if(noActiveCubes){st.forcedResultSide=deriveCompletedOutcome();render();setTimeout(resultStart,50);return}st.forcedResultSide=null;render();return}
+ const group=groups[i].map(cubeById).filter(c=>c&&c.active);if(!group.length){processBoxOfferGroups(groups,i+1);return}
+ const old=group[0].value;group.forEach(c=>{c.value*=2;c.pending=true;c.history.push(c.value+'(offer)');currentGameLog(c.code,`Box doubles: ${old} → ${c.value}`);addHistory(`${c.code}: Box doubles ${old}→${c.value}`)});
+ boxOfferResponses(group.map(c=>c.id),0,groups,i,old);
+}
+function boxOfferResponses(ids,j,groups,groupIndex,old){
+ if(j>=ids.length){processBoxOfferGroups(groups,groupIndex+1);return}
+ const c=cubeById(ids[j]);if(!c||!c.active||!c.pending){boxOfferResponses(ids,j+1,groups,groupIndex,old);return}
+ pendingCubeDecision={kind:'boxOffer',choice:null,id:c.id,ids,j,groups,groupIndex,old};
+ actionLine(`The Box ${old===1?'doubles':'redoubles'} ${c.playerName} from ${old} to ${c.value}.`);
+ showCubeDecision(`CREW: TAKE OR PASS`,c,`teamChooseDecision`);
+}
+function showCubeDecision(title,c,chooseFn){
+ modal(title,`<div class="notice mono">${cubeParticipantLabel(c)}<div class="small">${boxParticipantLabel()} vs. ${esc(playerById(c.playerId)?.name||c.playerName)}</div></div><div class="row"><button onclick="${chooseFn}('take')">Take</button><button class="danger" onclick="${chooseFn}('pass')">Pass</button></div>`)
+}
+function teamChooseDecision(choice){if(!pendingCubeDecision)return;pendingCubeDecision.choice=choice;renderDecisionConfirm('teamConfirmDecision','teamBackDecision')}
+function renderDecisionConfirm(confirmFn,backFn){
+ const d=pendingCubeDecision;if(!d)return;
+ const cubes=d.kind==='teamOffer'?(d.ids||[]).map(cubeById).filter(Boolean):[cubeById(d.id)].filter(Boolean);
+ if(!cubes.length)return;
+ const label=cubes.map(c=>cubeParticipantLabel(c)).join('<br>');
+ const action=d.choice==='take'?(cubes.length>1?'Take all':'Take'):(cubes.length>1?'Pass all':'Pass');
+ modal('CONFIRM DECISION',`<div class="notice mono">${label} — ${action}</div><div class="row"><button onclick="${confirmFn}()">Confirm</button><button class="secondary" onclick="${backFn}()">Back</button></div>`)
+}
+function teamBackDecision(){if(!pendingCubeDecision)return;pendingCubeDecision.choice=null;const d=pendingCubeDecision,c=cubeById(d.id);showCubeDecision('CREW: TAKE OR PASS',c,'teamChooseDecision')}
+function teamConfirmDecision(){const d=pendingCubeDecision;if(!d||!d.choice)return;const c=cubeById(d.id);if(!c||!c.active||!c.pending){pendingCubeDecision=null;closeModal();return}const choice=d.choice;pendingCubeDecision=null;if(choice==='take'){const pl=playerById(c.playerId);c.owner=SHORT[pl?.roleIndex];c.pending=false;c.history.push(c.owner);currentGameLog(c.code,`Crew takes → ${cubeText(c)}`);addHistory(`${c.code}: Crew takes → ${cubeText(c)}`);actionLine(`${roleName(pl?.roleIndex)} ${pl?.name} takes. ${ownerDescription(c)}`)}else{payPass(c,d.old,SHORT[playerById(c.playerId)?.roleIndex])}closeModal();boxOfferResponses(d.ids,d.j+1,d.groups,d.groupIndex,d.old)}
+function payPass(c,old,passer){const box=st.players.find(p=>p.roleIndex===0&&!p.stopped);const cubePlayer=playerById(c.playerId);const game=currentGame();const captainCube=cubePlayer?.roleIndex===1;if(game){if(captainCube){if(passer==='B'){game.rotationDecision='full';game.captainOutcome='captain'}else{game.rotationDecision='team';game.captainOutcome='captainLoses'}}else{const teamSide=passer==='B'?'teamWins':'teamLoses';if(!game.teamOutcome)game.teamOutcome=teamSide;else if(game.teamOutcome!==teamSide)game.teamOutcome='mixed'}}const winner=passer==='B'?cubePlayer:box;const loser=passer==='B'?box:cubePlayer;if(!winner||!loser){alert('Cannot settle the score: the Box or player is missing.');return}winner.total+=old;loser.total-=old;c.active=false;c.pending=false;currentGameLog(c.code,`${passer==='B'?'Box':'Crew'}: PASS → ${winner.name} +${old}, ${loser.name} -${old}`);addHistory(`${c.code}: ${passer==='B'?'Box':'Crew'}: PASS → ${winner.name} +${old}, ${loser.name} -${old}`);if(passer==='B'){actionLine(`The Box passes. ${box.name} loses ${old} (${signed(-old)}); ${cubePlayer.name} wins ${signed(old)}. The double to ${c.value} is declined. (The ${old}-cube for ${cubePlayer.name} is out of play.)`);if(captainCube)actionLine(`The table rotates next game: Captain ${cubePlayer.name} becomes the Box.`)}else{actionLine(`${roleName(cubePlayer.roleIndex)} ${cubePlayer.name} passes. ${cubePlayer.name} loses ${old} (${signed(-old)}); the Box ${box.name} wins ${signed(old)}. The double to ${c.value} is declined. (The ${old}-cube for ${cubePlayer.name} is out of play.)`);if(captainCube)actionLine(`The crew rotates next game: Box ${box.name} stays in the Box.`)}}
+function teamDoubleSetup(){
+ const elig=st.cubes.filter(c=>c.active&&(c.owner===SHORT[playerById(c.playerId)?.roleIndex]||c.owner==='Z'));
+ if(!elig.length){alert('No crew member currently has a centered cube or the right to redouble.');return}
+ modal('CREW DOUBLES',`${elig.map(c=>`<label class="check"><input type="checkbox" data-team="${c.id}"> ${esc(c.playerName)} — <span class="mono">${cubeText(c)}</span></label>`).join('')}<div class="row"><button onclick="teamDoubleApply()">Confirm selection</button><button class="secondary" onclick="closeModal()">Cancel</button></div>`)
+}
+function teamDoubleApply(){
+ const ids=[...document.querySelectorAll('[data-team]:checked')].map(x=>+x.dataset.team);if(!ids.length)return;
+ const actors=ids.map(id=>{const c=cubeById(id),p=playerById(c?.playerId);return {c,p,verb:c?.owner==='Z'?'doubles':'redoubles',next:(c?.value||1)*2}});beginCubeAction('');
+ ids.forEach(id=>{const c=cubeById(id),old=c.value;c.value*=2;c.pending=true;c.history.push(c.value+'(offer)');currentGameLog(c.code,`${c.playerName} ${c.owner==='Z'?'doubles':'redoubles'}: ${old} → ${c.value}`);addHistory(`${c.code}: ${c.playerName} ${c.owner==='Z'?'doubles':'redoubles'} ${old}→${c.value}`);});
+ // Box responses: the Triple-S-Rule binds only the Box's take/pass decision.
+ const values={};ids.forEach(id=>{const c=cubeById(id);(values[c.value]??=[]).push(c.id)});
+ const groups=Object.values(values);closeModal();teamBoxResponses(groups,0,[])
+}
+function teamBoxResponses(groups,i,decisions){
+ if(i>=groups.length){pendingCubeDecision=null;applyTeamResponses(decisions);return}
+ const ids=groups[i].filter(id=>{const c=cubeById(id);return c&&c.active&&c.pending});
+ if(!ids.length){teamBoxResponses(groups,i+1,decisions);return}
+ pendingCubeDecision={kind:'teamOffer',choice:null,ids,groups,i,decisions};
+ const rows=ids.map(id=>{const c=cubeById(id);return `<div class="notice mono">${cubeText(c)} · ${esc(c.playerName)}</div>`}).join('');
+ modal('BOX: TAKE OR PASS',`${rows}<div class="row"><button onclick="boxChooseTeamDecision('take')">${ids.length>1?'Take all':'Take'}</button><button class="danger" onclick="boxChooseTeamDecision('pass')">${ids.length>1?'Pass all':'Pass'}</button></div>`)
+}
+function boxChooseTeamDecision(choice){const d=pendingCubeDecision;if(!d||d.kind!=='teamOffer'||d.choice)return;d.choice=choice;renderDecisionConfirm('boxConfirmTeamDecision','boxBackTeamDecision')}
+function boxBackTeamDecision(){const d=pendingCubeDecision;if(!d||d.kind!=='teamOffer')return;d.choice=null;teamBoxResponses(d.groups,d.i,d.decisions)}
+function boxConfirmTeamDecision(){const d=pendingCubeDecision;if(!d||d.kind!=='teamOffer'||!d.choice)return;const choice=d.choice;const ids=[...d.ids],groups=d.groups,i=d.i,decisions=d.decisions;pendingCubeDecision=null;for(const id of ids)decisions.push({id,take:choice==='take'});closeModal();teamBoxResponses(groups,i+1,decisions)}
+function applyTeamResponses(decisions){let captainCubePassed=false;for(const d of decisions){const c=cubeById(d.id);if(!c||!c.active||!c.pending)continue;const cubePlayer=playerById(c.playerId);const old=c.value/2;actionLine(`${roleName(cubePlayer?.roleIndex)} ${c.playerName} ${old===1?'doubles':'redoubles'} the Box from ${old} to ${c.value}.`);if(d.take){c.owner='B';c.pending=false;c.history.push('B');currentGameLog(c.code,`Box takes → ${cubeText(c)}`);addHistory(`${c.code}: Box takes → ${cubeText(c)}`);actionLine(`The Box takes. ${ownerDescription(c)}`)}else{if(cubePlayer?.roleIndex===1)captainCubePassed=true;payPass(c,old,'B')}}const noActiveCubes=!st.cubes.some(c=>c.active);if(noActiveCubes){st.forcedResultSide=deriveCompletedOutcome()}else st.forcedResultSide=null;pendingCubeDecision=null;closeModal();render();if(noActiveCubes)setTimeout(resultStart,50)}
+function deriveCompletedOutcome(){const g=currentGame();if(!g)return null;const teamSide=g.teamOutcome;if(teamSide==='mixed')return null;if(!teamSide)return null;if(!g.captainOutcome)return teamSide==='teamLoses'?'win':'lose';if(g.captainOutcome==='captain')return teamSide==='teamLoses'?'captain':'lose';return teamSide==='teamLoses'?'win':'captainLoses'}
+let selectedResultSide=null,selectedResultType=null;
+function resultChoices(){
+ const captainOutcome=currentGame()?.captainOutcome;
+ let choices=[['win','Box wins, Crew loses'],['lose','Box loses, Crew wins'],['captain','Captain wins, Crew loses'],['captainLoses','Captain loses, Crew wins']];
+ if(captainOutcome==='captain')choices=choices.filter(x=>x[0]==='lose'||x[0]==='captain');
+ else if(captainOutcome==='captainLoses')choices=choices.filter(x=>x[0]==='win'||x[0]==='captainLoses');
+ return choices;
+}
+function resultStart(){
+ if(st.awaitingNextGame)return;
+ if(st.forcedResultSide&&!st.cubes.some(c=>c.active)){
+  st.pendingResult=st.forcedResultSide;finishResult('single');return;
+ }
+ selectedResultSide=st.forcedResultSide||null;
+ showResultSide();
+}
+function showResultSide(){
+ const choices=st.forcedResultSide?resultChoices().filter(x=>x[0]===st.forcedResultSide):resultChoices();
+ modal('RESULT',`<p>Who wins?</p><div class="grid" style="gap:8px">${choices.map(([v,label])=>`<button class="result-choice ${selectedResultSide===v?'selected':''}" onclick="chooseResultSide('${v}')">${label}</button>`).join('')}</div><div class="row" style="margin-top:16px;justify-content:flex-end"><button onclick="confirmResultSide()" ${selectedResultSide?'':'disabled'}>Confirm</button><button class="secondary" onclick="cancelResult()">Back</button></div>`);
+ fitResultChoices();
+}
+function chooseResultSide(side){selectedResultSide=side;showResultSide()}
+function confirmResultSide(){if(!selectedResultSide)return;st.pendingResult=selectedResultSide;selectedResultType=null;showResultType()}
+function showResultType(){
+ const side=st.pendingResult;
+ const sideLabel=side==='win'?'Box wins, Crew loses':side==='lose'?'Box loses, Crew wins':side==='captain'?'Captain wins, Crew loses':'Captain loses, Crew wins';
+ const labels=[['single','Single Game (x1)'],['gammon','Gammon (x2)'],['backgammon','Backgammon (x3)']];
+ modal('RESULT',`<p>${sideLabel}.</p><p>Select the game result:</p><p class="small">Jacoby Rule: Gammons and Backgammons count only for cubes that have been turned and accepted. Centered cubes count as single games.</p><div class="grid">${labels.map(([v,label])=>`<button class="result-choice ${selectedResultType===v?'selected':''}" onclick="chooseResultType('${v}')">${label}</button>`).join('')}</div><div class="row" style="margin-top:16px;justify-content:flex-end"><button onclick="confirmResultType()" ${selectedResultType?'':'disabled'}>Confirm</button><button class="secondary" onclick="backResultSide()">Back</button></div>`);
+ fitResultChoices();
+}
+function chooseResultType(type){selectedResultType=type;showResultType()}
+function confirmResultType(){if(selectedResultType)showResultContinue()}
+function showResultContinue(){modal('CONTINUE?',`<p>Confirm the result and continue to the next game?</p><div class="row"><button onclick="confirmResultContinue()">Confirm &amp; Continue</button><button class="secondary" onclick="showResultType()">Back</button></div>`)}
+function confirmResultContinue(){if(selectedResultType)finishResult(selectedResultType)}
+function backResultSide(){st.pendingResult=null;selectedResultType=null;showResultSide()}
+function cancelResult(){st.pendingResult=null;selectedResultSide=null;selectedResultType=null;closeModal()}
+function resultSide(side){selectedResultSide=side;st.pendingResult=side;selectedResultType=null;showResultType()}
+function finishResult(type){
+ const mult=type==='single'?1:type==='gammon'?2:3;const outcome=st.pendingResult;if(!outcome)return;
+ const activeCubes=st.cubes.filter(c=>c.active);const game=currentGame();const captain=team().find(p=>p.roleIndex===1);const box=st.players.find(p=>p.roleIndex===0&&!p.stopped);
+ const captainWins=outcome==='captain'||outcome==='lose';
+ if(game&&!game.rotationDecision)game.rotationDecision=captainWins?'full':'team';
+ const resultLines=[`Result of Game ${st.gameNo}: ${outcome==='win'?'Box wins, Crew loses':outcome==='lose'?'Box loses, Crew wins':outcome==='captain'?'Captain wins, Crew loses':'Captain loses, Crew wins'}.`];let boxChange=0;
+ // Only cubes still active are settled here. Passes were already scored in their Cube-Action.
+ for(const c of activeCubes){const cp=playerById(c.playerId);if(!cp||!box)continue;let boxWins;if(outcome==='win')boxWins=true;else if(outcome==='lose')boxWins=false;else if(outcome==='captain')boxWins=cp.roleIndex!==1;else boxWins=cp.roleIndex===1;const cubeMult=c.owner==='Z'?1:mult;const v=c.value*cubeMult;boxChange+=boxWins?v:-v;if(boxWins){box.total+=v;cp.total-=v}else{box.total-=v;cp.total+=v}c.active=false;c.pending=false;currentGameLog(c.code,`${cubeMult===1?'single':type} x${cubeMult}: ${boxWins?'Box wins':'Box loses'}; value ${v}`)}
+ // Report each player's net change for this game exactly once, including earlier passes.
+ const starts=new Map((game?.startTotals||[]).map(x=>[x.id,x.total]));
+ for(const p of st.players){const before=starts.has(p.id)?starts.get(p.id):p.total;const delta=p.total-before;const who=p.roleIndex===0?' (Box)':'';if(delta>0)resultLines.push(`${p.name}${who} wins ${signed(delta)} this game.`);else if(delta<0)resultLines.push(`${p.name}${who} loses ${signed(delta)} this game.`);else resultLines.push(`${p.name}${who}: no score change in this game.`)}
+ if(game){
+   const roster=activePlayers().slice().sort((a,b)=>a.roleIndex-b.roleIndex);
+   const full=game.rotationDecision==='full';
+   const projected=full?[...roster.slice(1),roster[0]]:[roster[0],...roster.slice(2),roster[1]].filter(Boolean);
+   game.nextRoles='Provisional order after Game '+st.gameNo+': '+projected.map((p,i)=>`${roleName(i)}: ${p.name}`).join(' · ')+'.';
+ }
+ const rotationLine=game?.rotationDecision==='full'?`The table rotates next game: Captain ${captain?.name||'Captain'} becomes the Box.`:`The crew rotates next game: Box ${box?.name||''} stays in the Box.`;/* Rotation follows on ROLL. */
+ const typeName=type==='single'?'a single game':type==='gammon'?'Gammon':'Backgammon';game.result={side:boxChange>=0?'win':'lose',outcome,type,mult,activeCubeCount:activeCubes.length,summary:resultLines.join('\n')};/* Result summary contains the game outcome. */
+ const scores=st.players.map(p=>{const start=starts.has(p.id)?starts.get(p.id):p.total;return {value:p.total-start,isBox:p.roleIndex===0,stopped:p.stopped}});st.rounds.push({no:st.gameNo,roles:st.players.map(p=>({role:p.role,stopped:p.stopped})),scores});addHistory(`GAME ${st.gameNo}: ${outcome}, ${type}`);st.pendingResult=null;st.forcedResultSide=null;st.awaitingNextGame=true;st.rosterChangeOpen=true;closeModal();render()
+}
+function afterResultContinue(){closeModal();render()}
+function resultAfterGame(){st.awaitingNextGame=true;st.rosterChangeOpen=true;render()}
+function rotate(){
+ const box=st.players.find(p=>!p.stopped&&p.roleIndex===0);const t=team();
+ const game=st.games.find(g=>g.no===st.gameNo);const decision=game?.rotationDecision||((game?.result?.outcome==='captain')?'full':'team');
+ if(decision==='full'){
+   const k=t[0];if(k)k.roleIndex=0;
+   t.slice(1).forEach((p,i)=>p.roleIndex=i+1);
+   if(box)box.roleIndex=t.length;
+ }else{
+   const k=t[0];t.slice(1).forEach((p,i)=>p.roleIndex=i+1);if(k)k.roleIndex=t.length;
+ }
+ normalizeRoles();
+}
+function normalizeRoles(){const a=activePlayers().sort((x,y)=>x.roleIndex-y.roleIndex);a.forEach((p,i)=>{p.roleIndex=i;p.role=roleName(i)});}
+function continueGame(){
+ if(!st.awaitingNextGame)return;
+ closeModal();const previous=currentGame();
+ // Chicken is a departure from the finished game's team; then normal rotation.
+ rotate();
+ // Rookies join ONLY AFTER rotation, always behind the former captain.
+ const arrivals=[];
+ for(const name of st.pendingRookies){
+   if(activePlayers().length>=6){alert('Cannot add rookie: the table is full.');return;}
+   const rank=activePlayers().length;
+   const player={id:nextId++,name,roleIndex:rank,role:roleName(rank),stopped:false,total:0};
+   st.players.push(player);arrivals.push('Rookie: '+name+' joins as '+roleName(rank)+'.');
+ }
+ normalizeRoles();
+ const rosterEvents=[...st.pendingRosterEvents,...arrivals];
+ st.pendingRookies=[];st.pendingRosterEvents=[];
+ st.awaitingNextGame=false;st.rosterChangeOpen=false;
+ newGame();
+ const now=currentGame();
+ if(now){
+   now.rosterEvents=rosterEvents;
+   now.openingRoles='Order after ROLL: '+activePlayers().sort((a,b)=>a.roleIndex-b.roleIndex).map(p=>`${roleName(p.roleIndex)}: ${p.name}`).join(' · ')+'.';
+ }
+ render();
+}
+function chicken(){if(!st.awaitingNextGame){return}const t=team();if(!t.length)return;modal('CHICKEN',`<p>The Box cannot leave here. One or more crew members may leave.</p>${t.map(p=>`<label class="check"><input type="checkbox" data-stop="${p.id}"> ${esc(p.name)}</label>`).join('')}<div class="row"><button onclick="applyChicken()">Confirm</button><button class="secondary" onclick="closeModal()">Cancel</button></div>`)}
+function applyChicken(){const selected=[...document.querySelectorAll('[data-stop]:checked')].map(x=>playerById(+x.dataset.stop)).filter(p=>p&&!p.stopped&&p.roleIndex>0);if(!selected.length){closeModal();render();return}selected.forEach(p=>p.stopped=true);normalizeRoles();st.pendingRosterEvents.push('Chicken: '+selected.map(p=>p.name).join(', ')+(selected.length===1?' leaves the table.':' leave the table.'));closeModal();render()}
+function newPlayer(){if(!st.awaitingNextGame)return;if(availableRookiePlaces()===0){alert('Maximum 6 active players, including pending rookies.');return}modal('ROOKIE',`<label>Name</label><input id="newName"><p class="small">Open seats: ${availableRookiePlaces()}. Pending rookies: ${st.pendingRookies.length}. New players join at the end of the crew after ROLL.</p><div class="row"><button onclick="addNewPlayer()">Add</button><button class="secondary" onclick="closeModal()">Cancel</button></div>`)}
+function addNewPlayer(){const name=document.getElementById('newName').value.trim();if(!name)return;if(availableRookiePlaces()===0){alert('Maximum 6 active players, including pending rookies.');return}st.pendingRookies.push(name);closeModal();render()}
+
+function refreshCubesForRoster(){
+ if(!st.rosterChangeOpen||currentGame()?.actions?.length)return;
+ st.cubes=team().map(p=>({id:nextId++,code:SHORT[p.roleIndex],playerId:p.id,playerName:p.name,value:1,owner:'Z',active:true,pending:false,history:['Z']}));
+ const g=currentGame();if(g)g.cubeHistory=st.cubes.map(c=>({code:c.code,playerName:c.playerName,events:[]}));
+ st.forcedResultSide=null;
+}
+function refreshNextRolesNote(){
+ const previous=st.games.find(g=>g.no===st.gameNo-1);if(previous){const ordered=activePlayers().sort((a,b)=>a.roleIndex-b.roleIndex);previous.nextRoles='Roles in the next game: '+ordered.map(p=>`${roleName(p.roleIndex)}: ${p.name}`).join(' · ')+'.';}
+}
+function endEvening(){modal('END',`<p>End the Chouette?</p><div class="row"><button onclick="confirmEndEvening()">Confirm</button><button class="secondary" onclick="cancelEndEvening()">Cancel</button></div>`)}
+function cancelEndEvening(){closeModal();if(st.awaitingNextGame)resultAfterGame()}
+function confirmEndEvening(){closeModal();st.page='END';const lines=['CHOUETTE – FINAL SCORE','',...st.players.map(p=>`${p.name}: ${signed(p.total)}`),'','CUBE HISTORY'];for(const g of st.games){lines.push('',`Game ${g.no}`);if(g.rosterEvents?.length)lines.push(...g.rosterEvents);if(g.openingRoles)lines.push(g.openingRoles);if(g.actions?.length)lines.push(cubeActionText(g));if(g.result?.summary)lines.push(g.result.summary);if(g.nextRoles)lines.push(g.nextRoles)}st._txt=lines.join('\n');render();}
+function signed(n){return n>0?'+'+n:String(n)}
+function renderEnd(){const sorted=[...st.players].sort((a,b)=>b.total-a.total);app.innerHTML=`<div class="card"><h2>END</h2><p><strong>${esc(sorted[0]?.name||'')}</strong> wins with ${signed(sorted[0]?.total||0)} points.</p><textarea readonly>${esc(st._txt||'')}</textarea><div class="row" style="margin-top:10px"><button onclick="downloadTxt()">Download TXT</button><button class="secondary" onclick="startNewSession()">New Chouette</button></div></div>`}
+function downloadTxt(){const blob=new Blob([st._txt||''],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='chou-cou-final-score.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+if(!restoreSession())render();else{render();if(st.page!=='END')setTimeout(()=>alert('Saved Chouette restored (Game '+st.gameNo+').'),0)}
+</script>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function(e){console.warn(e);}); }); }</script>
+</body></html>
